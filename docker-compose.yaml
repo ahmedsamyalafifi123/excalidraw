@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  frontend:
+    image: alswl/excalidraw:v0.18.0-fork-b3
+    container_name: excalidraw-frontend
+    environment:
+      # Update these URLs to use your domain
+      - VITE_APP_BACKEND_V2_GET_URL=https://excalidraw.zuwad-academy.com/api/v2/scenes/
+      - VITE_APP_BACKEND_V2_POST_URL=https://excalidraw.zuwad-academy.com/api/v2/scenes/
+      - VITE_APP_WS_SERVER_URL=wss://excalidraw.zuwad-academy.com/collab
+      - VITE_APP_FIREBASE_CONFIG={}
+      - VITE_APP_HTTP_STORAGE_BACKEND_URL=https://excalidraw.zuwad-academy.com/api/v2
+      - VITE_APP_STORAGE_BACKEND=http
+    ports:
+      - "3000:80"
+    restart: unless-stopped
+    networks:
+      - excalidraw-network
+
+  storage:
+    image: alswl/excalidraw-storage-backend:v2023.11.11
+    container_name: excalidraw-storage
+    restart: always
+    environment:
+      - PORT=8081
+    ports:
+      - "8081:8081"
+    volumes:
+      - excalidraw-storage-data:/data
+    networks:
+      - excalidraw-network
+
+  room:
+    image: excalidraw/excalidraw-room:sha-49bf529
+    container_name: excalidraw-room
+    ports:
+      - "8082:80"
+    restart: unless-stopped
+    networks:
+      - excalidraw-network
+
+networks:
+  excalidraw-network:
+    driver: bridge
+
+volumes:
+  excalidraw-storage-data:
